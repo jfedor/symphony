@@ -91,6 +91,25 @@ defmodule SymphonyElixir.Config do
     end
   end
 
+  @spec dashboard_label() :: String.t()
+  def dashboard_label do
+    project_slug =
+      case settings!().tracker.project_slug do
+        value when is_binary(value) -> value
+        _ -> ""
+      end
+
+    project_slug
+    |> String.split("-", parts: 2)
+    |> List.first()
+    |> String.replace("_", " ")
+    |> String.trim()
+    |> case do
+      "" -> "Symphony"
+      value -> value
+    end
+  end
+
   @spec validate!() :: :ok | {:error, term()}
   def validate! do
     with {:ok, settings} <- settings() do

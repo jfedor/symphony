@@ -149,6 +149,23 @@ defmodule SymphonyElixir.CoreTest do
     assert Config.settings!().tracker.assignee == env_assignee
   end
 
+  test "dashboard label derives from tracker project slug and falls back cleanly" do
+    write_workflow_file!(Workflow.workflow_file_path(),
+      tracker_project_slug: "client_ops-prod",
+      codex_command: "/bin/sh app-server"
+    )
+
+    assert Config.dashboard_label() == "client ops"
+
+    write_workflow_file!(Workflow.workflow_file_path(),
+      tracker_project_slug: nil,
+      tracker_kind: "memory",
+      codex_command: "/bin/sh app-server"
+    )
+
+    assert Config.dashboard_label() == "Symphony"
+  end
+
   test "workflow file path defaults to WORKFLOW.md in the current working directory when app env is unset" do
     original_workflow_path = Workflow.workflow_file_path()
 
